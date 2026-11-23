@@ -13,6 +13,10 @@ const ROUTING_ORIGIN = { lat: 50.8075398, lon: 4.9371503 };
 // Une commune desservie : son nom néerlandais, et son nom français s'il diffère.
 const commune = (nl, fr = nl) => ({ nl, fr });
 
+// Identifiant Google de la fiche Taxi QISSI (renvoyé par la redirection du
+// lien d'avis g.page). Les liens Maps et « écrire un avis » en dérivent.
+const GOOGLE_PLACE_ID = 'ChIJaWXrNF6m0a0RQpZFRfcvDbU';
+
 export const BUSINESS = {
   legalName: 'Q.I.S.S SRL',
   // Confirmé par le client.
@@ -56,7 +60,10 @@ export const BUSINESS = {
   // « écrire un avis ». L'identifiant de lieu vient de sa redirection ; il
   // sert à relier le site à la fiche dans les données structurées.
   googleReviewUrl: 'https://g.page/r/CUKWRUX3Lw21EAE/review',
-  googleMapsUrl: 'https://www.google.com/maps/place/?q=place_id:ChIJaWXrNF6m0a0RQpZFRfcvDbU',
+  // La même page « écrire un avis », en lien direct : destination du lien
+  // court taxiqissi.be/review (middleware.ts, à la racine du projet).
+  googleWriteReviewUrl: `https://search.google.com/local/writereview?placeid=${GOOGLE_PLACE_ID}`,
+  googleMapsUrl: `https://www.google.com/maps/place/?q=place_id:${GOOGLE_PLACE_ID}`,
   serviceRadiusMeters: 20000,
   // Centre approximatif de Tienen, pour les données structurées Google.
   // ATTENTION : les noms de propriétés sont écrits en entier (latitude,

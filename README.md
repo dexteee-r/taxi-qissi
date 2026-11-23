@@ -428,6 +428,34 @@ deux constantes sont à mettre à jour ensemble. Aucune note moyenne
 (`aggregateRating`) n'est publiée : on n'affiche jamais de notation qu'on ne
 peut pas prouver.
 
+## Lien court `/review` (avis Google)
+
+`taxiqissi.be/review` renvoie en **302** vers la page « écrire un avis » de la
+fiche Google (`BUSINESS.googleWriteReviewUrl`, construite avec l'identifiant de
+lieu dans `src/config/business.js`). Pensé pour une carte de visite ou un QR
+code dans le taxi : un lien court, stable, qui ne dépend pas du raccourci
+g.page.
+
+- **Où** : `middleware.ts` à la racine du projet. C'est un *Vercel Routing
+  Middleware* (pas le middleware d'Astro, qui vivrait dans `src/` et exigerait
+  un adaptateur serveur). Vercel ne l'exécute que pour `/review` et
+  `/review/` (`config.matcher`) ; tout le reste du site reste servi en
+  statique, sans passer par lui.
+- **Pourquoi pas une règle `redirects` de vercel.json** : Vercel n'applique pas
+  les en-têtes de vercel.json aux réponses de redirection (vérifié le
+  2026-11-23 sur `taxi-qissi.vercel.app/`). Or la réponse doit porter
+  `X-Robots-Tag: noindex, nofollow` et `Cache-Control: no-store`.
+- **302, pas 301** : un 301 est mémorisé par les navigateurs ; la fiche Google
+  peut encore changer.
+- **Pas de langue** : `/review` est traité avant toute page ; il n'existe pas de
+  `/nl/review`, et il n'est pas dans `sitemap.xml` (test E2E).
+- **Compteur plus tard** : c'est dans `middleware.ts` qu'on le brancherait.
+  Aucune donnée du visiteur n'y est lue aujourd'hui.
+- **Tests** : `tests/unit/review-redirect.test.js` appelle la fonction
+  directement (statut, `Location`, en-têtes, autres adresses non touchées).
+  `astro dev` et `npm run preview` n'exécutent pas ce fichier : seul un vrai
+  déploiement Vercel (ou `vercel dev`) le fait.
+
 ## Domaine Vercel bloqué à l'indexation
 
 `taxiqissi.be` et `taxi-qissi.vercel.app` servent le même build : un site
@@ -476,7 +504,10 @@ un hébergement sans cette configuration (voir homelab ci-dessous).
     préfixe de langue (`try_files ... /404.html` sous nginx) ;
   - effectuer une vraie redirection HTTP 301 `/` → `/nl/` (le
     `redirects` d'Astro dans `astro.config.mjs` ne produit qu'un fallback
-    meta-refresh pour le build statique).
+    meta-refresh pour le build statique) ;
+  - reproduire le lien court `/review` (sur Vercel : `middleware.ts`), par
+    exemple sous nginx :
+    `location ~ ^/review/?$ { add_header X-Robots-Tag "noindex, nofollow" always; add_header Cache-Control "no-store" always; return 302 https://search.google.com/local/writereview?placeid=ChIJaWXrNF6m0a0RQpZFRfcvDbU; }`
 - Vérifier les conditions d'utilisation du FAI avant mise en ligne d'un
   service commercial (brief §12).
 

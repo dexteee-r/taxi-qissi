@@ -355,6 +355,8 @@ test.describe('site plumbing', () => {
       expect(xml).toContain(`${path}</loc>`);
     }
     expect(xml.match(/<url>/g)).toHaveLength(21);
+    // Le lien court /review (middleware.ts) n'est pas une page : jamais dans le plan du site.
+    expect(xml).not.toContain('/review');
   });
 
   test('robots.txt allows crawling and points at the sitemap', async ({ request }) => {
