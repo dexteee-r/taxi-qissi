@@ -127,7 +127,7 @@ test.describe('destination address', () => {
 
   test('says it is searching while the lookup is in flight', async ({ page }) => {
     // Silence during the lookup reads as "nothing happened".
-    await page.route('**://api.openrouteservice.org/geocode/**', async (r) => {
+    await page.route('**://api.heigit.org/pelias/**', async (r) => {
       await new Promise((resolve) => setTimeout(resolve, 1500));
       return r.fulfill({
         status: 200,
@@ -163,7 +163,7 @@ test.describe('destination address', () => {
     // A production build once shipped with no API key: every lookup threw,
     // the list closed, and the page looked like it had simply ignored the
     // typing. Silence and "no such address" must never look the same.
-    await page.route('**://api.openrouteservice.org/geocode/**', (r) =>
+    await page.route('**://api.heigit.org/pelias/**', (r) =>
       r.fulfill({ status: 403, contentType: 'application/json', body: '{"error":"quota exceeded"}' })
     );
     await page.goto('/fr/tarifs/');
@@ -243,8 +243,8 @@ test.describe('when OpenRouteService fails', () => {
       await page.goto('/fr/tarifs/');
       await chooseAddress(page, '#dest', 'Leuven');
 
-      await page.unroute('**://api.openrouteservice.org/**');
-      await page.route('**://api.openrouteservice.org/v2/directions/**', (r) =>
+      await page.unroute('**://api.heigit.org/**');
+      await page.route('**://api.heigit.org/openrouteservice/v2/directions/**', (r) =>
         r.fulfill({ status, contentType: 'application/json', body })
       );
 

@@ -110,7 +110,7 @@ async function routeOsrm(from, to) {
 }
 
 async function routeOrs(from, to, key) {
-  const res = await fetch('https://api.openrouteservice.org/v2/directions/driving-car', {
+  const res = await fetch('https://api.heigit.org/openrouteservice/v2/directions/driving-car', {
     method: 'POST',
     headers: { Authorization: key, 'Content-Type': 'application/json' },
     body: JSON.stringify({

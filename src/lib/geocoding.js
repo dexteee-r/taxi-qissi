@@ -20,7 +20,11 @@
 // Tienen, "Louvain" pour Leuven), qu'OpenRouteService ne reconnaît pas du
 // tout mais que la base communautaire d'OpenStreetMap connaît.
 
-const ORS_BASE_URL = 'https://api.openrouteservice.org';
+// OpenRouteService a changé d'adresse : api.openrouteservice.org ne répond
+// plus depuis le 2026-11-24 (410). La clé reste la même. Les adresses à
+// jour : https://ask.openrouteservice.org/t/7912
+const ORS_GEOCODE_URL = 'https://api.heigit.org/pelias/v1';
+const ORS_ROUTING_URL = 'https://api.heigit.org/openrouteservice/v2';
 const NOMINATIM_BASE_URL = 'https://nominatim.openstreetmap.org';
 
 export class MapServiceError extends Error {
@@ -73,7 +77,7 @@ export async function autocompleteAddress(query, focus) {
   const cacheKey = text.toLowerCase();
   if (suggestionCache.has(cacheKey)) return suggestionCache.get(cacheKey);
 
-  const url = new URL(`${ORS_BASE_URL}/geocode/autocomplete`);
+  const url = new URL(`${ORS_GEOCODE_URL}/autocomplete`);
   url.searchParams.set('api_key', getApiKey());
   url.searchParams.set('text', text);
   url.searchParams.set('boundary.country', SEARCH_COUNTRIES);
@@ -173,7 +177,7 @@ async function searchNominatim(text) {
  * @returns {Promise<{ km: number, min: number, points: Array<[number, number]> }>}
  */
 export async function routeDistance(from, to) {
-  const url = new URL(`${ORS_BASE_URL}/v2/directions/driving-car`);
+  const url = new URL(`${ORS_ROUTING_URL}/directions/driving-car`);
   url.searchParams.set('api_key', getApiKey());
   url.searchParams.set('start', `${from.lon},${from.lat}`);
   url.searchParams.set('end', `${to.lon},${to.lat}`);

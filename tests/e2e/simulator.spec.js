@@ -289,7 +289,7 @@ test.describe('price simulator', () => {
     // The two addresses reach the router by design, and the map's tiles
     // come from OpenStreetMap — both disclosed in the privacy policy.
     // Nothing else the visitor types should ever leave the browser.
-    const allowedHosts = ['api.openrouteservice.org', 'tile.openstreetmap.org'];
+    const allowedHosts = ['api.heigit.org', 'tile.openstreetmap.org'];
     expect(outbound.every((url) => allowedHosts.includes(new URL(url).host))).toBe(true);
     expect(outbound.some((url) => url.includes('Jan') || url.includes('SN2104'))).toBe(false);
     expect(page.url()).not.toContain('Jan');

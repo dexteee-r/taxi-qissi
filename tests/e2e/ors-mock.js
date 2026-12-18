@@ -37,11 +37,11 @@ export async function mockOrs(page, { km = 33.6, min = 30, pointFor, noResults =
   const calls = [];
   const point = pointFor ?? (() => LEUVEN);
 
-  await page.route('**://api.openrouteservice.org/**', (route) => {
+  await page.route('**://api.heigit.org/**', (route) => {
     const url = new URL(route.request().url());
     calls.push(url.toString());
 
-    if (url.pathname.includes('/geocode/')) {
+    if (url.pathname.includes('/pelias/')) {
       const text = url.searchParams.get('text') ?? '';
       const items = noResults ? [] : [suggestion(text, point(text)), suggestion(`${text} 2`, point(text))];
       return route.fulfill({

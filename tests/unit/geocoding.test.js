@@ -55,7 +55,9 @@ describe('address autocomplete', () => {
     await autocompleteAddress('Bondgenotenlaan');
 
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url.toString()).toContain('/geocode/autocomplete');
+    // Adresse complète : l'ancienne (api.openrouteservice.org) a cessé de
+    // répondre le 2026-11-24 sans qu'aucun test simulé ne le voie.
+    expect(`${url.origin}${url.pathname}`).toBe('https://api.heigit.org/pelias/v1/autocomplete');
     // Belgium alone would make the Dutch airports in the dropdown
     // unreachable by typing an address.
     expect(url.searchParams.get('boundary.country')).toBe('BE,NL,FR,DE,LU');
@@ -153,7 +155,7 @@ describe('filet de secours Nominatim', () => {
     const fn = vi.fn().mockImplementation((url) => {
       const u = url.toString();
       appels.push(u);
-      if (u.includes('openrouteservice.org')) return Promise.resolve(okJson(ors));
+      if (u.includes('api.heigit.org')) return Promise.resolve(okJson(ors));
       if (u.includes('nominatim.openstreetmap.org')) return Promise.resolve(okJson(nominatim));
       throw new Error('URL inattendue : ' + u);
     });
@@ -200,7 +202,7 @@ describe('filet de secours Nominatim', () => {
   it('renvoie une liste vide plutôt que de faire échouer la recherche si Nominatim est en panne', async () => {
     const fn = vi.fn().mockImplementation((url) => {
       const u = url.toString();
-      if (u.includes('openrouteservice.org')) return Promise.resolve(okJson({ features: [] }));
+      if (u.includes('api.heigit.org')) return Promise.resolve(okJson({ features: [] }));
       return Promise.reject(new TypeError('offline'));
     });
     vi.stubGlobal('fetch', fn);
@@ -265,7 +267,7 @@ describe('route distance', () => {
     await routeDistance(from, to);
 
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url.toString()).toContain('/v2/directions/driving-car');
+    expect(`${url.origin}${url.pathname}`).toBe('https://api.heigit.org/openrouteservice/v2/directions/driving-car');
     // A JSON POST would trigger a CORS preflight this API does not satisfy.
     expect(init).toBeUndefined();
     expect(url.searchParams.get('api_key')).toBe(ORS_KEY);
